@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Admin Profile – SevenBite{% endblock %}
+{% block body %}
+
+<div class="sidebar">
+    <div class="sidebar-label">Admin</div>
+    <nav class="nav flex-column">
+        <a href="{% url 'admin_home' %}" class="nav-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a href="{% url 'admin_orders' %}" class="nav-link"><i class="bi bi-clipboard-check-fill"></i> Orders</a>
+        <a href="{% url 'admin_stock' %}" class="nav-link"><i class="bi bi-boxes"></i> Stock Update</a>
+        <a href="{% url 'admin_profile' %}" class="nav-link active"><i class="bi bi-person-fill"></i> Profile</a>
+    </nav>
+</div>
+
+<div class="main-with-sidebar">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+
+            <!-- Admin Badge -->
+            <div class="card mb-4 overflow-hidden">
+                <div class="card-body text-center py-5" style="background:linear-gradient(135deg, var(--sb-earth) 0%, var(--sb-earth-light) 100%);color:white;">
+                    <div style="width:80px;height:80px;background:rgba(255,255,255,0.2);border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                        <i class="bi bi-shield-check" style="font-size:2.5rem;"></i>
+                    </div>
+                    <h4 class="fw-bold mb-1">{{ user.get_full_name|default:user.username }}</h4>
+                    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mt-2" style="background:rgba(255,255,255,0.2);border-radius:20px;">
+                        <i class="bi bi-star-fill" style="font-size:0.75rem;"></i>
+                        <span class="small fw-semibold">Administrator</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Profile -->
+            <div class="card">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4" style="color:var(--sb-text-primary);">
+                        <i class="bi bi-pencil-square me-2 text-forest"></i>Edit Profile
+                    </h5>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="form-label">First Name</label>
+                                <input type="text" name="first_name" class="form-control" value="{{ user.first_name }}" placeholder="John">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Last Name</label>
+                                <input type="text" name="last_name" class="form-control" value="{{ user.last_name }}" placeholder="Doe">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Email Address</label>
+                                <div class="input-group">
+                                    <span class="input-group-text" style="background:var(--sb-bg-primary);border:1.5px solid var(--sb-border);border-right:none;border-radius:var(--radius-md) 0 0 var(--radius-md);">
+                                        <i class="bi bi-envelope text-muted-sb"></i>
+                                    </span>
+                                    <input type="email" name="email" class="form-control" style="border-left:none;border-radius:0 var(--radius-md) var(--radius-md) 0;" value="{{ user.email }}" placeholder="admin@example.com">
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Phone Number</label>
+                                <div class="input-group">
+                                    <span class="input-group-text" style="background:var(--sb-bg-primary);border:1.5px solid var(--sb-border);border-right:none;border-radius:var(--radius-md) 0 0 var(--radius-md);">
+                                        <i class="bi bi-phone text-muted-sb"></i>
+                                    </span>
+                                    <input type="text" name="phone_number" class="form-control" style="border-left:none;border-radius:0 var(--radius-md) var(--radius-md) 0;" value="{{ profile.phone_number }}" placeholder="+90 555 123 4567">
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-secondary-sb w-100 mt-4 py-3">
+                            <i class="bi bi-check-circle me-2"></i>Save Changes
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Admin Info -->
+            <div class="card mt-4" style="border-left:4px solid var(--sb-earth);">
+                <div class="card-body p-4">
+                    <div class="d-flex gap-3">
+                        <div style="width:40px;height:40px;background:#FEF3C7;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="bi bi-info-circle" style="color:#92400E;"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1" style="color:var(--sb-text-primary);">Admin Account</h6>
+                            <p class="text-muted-sb small mb-0">
+                                As an administrator, you have access to order management, stock updates, and system controls. Contact the system administrator if you need to change your role or permissions.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

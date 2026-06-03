@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Login – SevenBite{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-background {
+        background: linear-gradient(135deg, var(--sb-bg-primary) 0%, var(--sb-mint) 100%);
+    }
+    
+    [data-theme="dark"] .auth-background {
+        background: linear-gradient(135deg, var(--sb-bg-primary) 0%, rgba(45, 74, 64, 0.3) 100%);
+    }
+    
+    .auth-card {
+        border: 1px solid var(--sb-border);
+    }
+    
+    .brand-icon-auth {
+        width: 56px;
+        height: 56px;
+        font-size: 1.5rem;
+        background: linear-gradient(135deg, var(--sb-forest) 0%, var(--sb-forest-light) 100%);
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+    
+    [data-theme="dark"] .brand-icon-auth {
+        background: linear-gradient(135deg, #1B4D3E 0%, #2D6A4F 100%);
+    }
+    
+    .input-group-text {
+        background: var(--sb-bg-primary) !important;
+        border: 1.5px solid var(--sb-border) !important;
+        color: var(--sb-text-secondary) !important;
+    }
+    
+    .auth-title {
+        color: var(--sb-forest) !important;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center py-5 auth-background">
+    <div class="card auth-card p-4 p-md-5" style="width:100%;max-width:440px;">
+        <div class="text-center mb-4">
+            <div class="brand-icon-auth mx-auto mb-3">
+                <i class="bi bi-box-seam-fill"></i>
+            </div>
+            <h2 class="mb-1 auth-title">Welcome Back</h2>
+            <p class="text-muted-sb mb-0">Sign in to continue to SevenBite</p>
+        </div>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-danger d-flex align-items-center gap-2 py-3" style="border-radius:var(--radius-md);border:none;background:#FEE2E2;color:#991B1B;">
+            <i class="bi bi-exclamation-circle"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <div class="input-group">
+                    <span class="input-group-text" style="border-right:none;border-radius:var(--radius-md) 0 0 var(--radius-md);">
+                        <i class="bi bi-person"></i>
+                    </span>
+                    <input type="text" name="username" class="form-control" style="border-left:none;border-radius:0 var(--radius-md) var(--radius-md) 0;" placeholder="Enter your username" required>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text" style="border-right:none;border-radius:var(--radius-md) 0 0 var(--radius-md);">
+                        <i class="bi bi-lock"></i>
+                    </span>
+                    <input type="password" name="password" class="form-control" style="border-left:none;border-radius:0 var(--radius-md) var(--radius-md) 0;" placeholder="Enter your password" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary-sb w-100 py-3">
+                <i class="bi bi-arrow-right-circle me-2"></i>Sign In
+            </button>
+        </form>
+
+        <div class="text-center mt-4">
+            <span class="text-muted-sb">Don&apos;t have an account?</span>
+            <a href="{% url 'register' %}" class="text-forest fw-semibold text-decoration-none ms-1">Create one</a>
+        </div>
+        
+        <div class="text-center mt-4 pt-4" style="border-top:1px solid var(--sb-border);">
+            <a href="{% url 'landing' %}" class="text-muted-sb text-decoration-none small">
+                <i class="bi bi-arrow-left me-1"></i>Back to Homepage
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

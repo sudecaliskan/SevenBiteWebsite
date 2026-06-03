@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Order Management – Admin – SevenBite{% endblock %}
+{% block body %}
+
+<div class="sidebar">
+    <div class="sidebar-label">Admin</div>
+    <nav class="nav flex-column">
+        <a href="{% url 'admin_home' %}" class="nav-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a href="{% url 'admin_orders' %}" class="nav-link active"><i class="bi bi-clipboard-check-fill"></i> Orders</a>
+        <a href="{% url 'admin_stock' %}" class="nav-link"><i class="bi bi-boxes"></i> Stock Update</a>
+        <a href="{% url 'admin_profile' %}" class="nav-link"><i class="bi bi-person-fill"></i> Profile</a>
+    </nav>
+</div>
+
+<div class="main-with-sidebar">
+    <div class="page-header">
+        <h1 class="page-title">Order Management</h1>
+        <p class="page-subtitle">Review, approve, and manage student orders</p>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="card mb-4">
+        <div class="card-body p-4">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-12 col-md-5">
+                    <label class="form-label">Search Orders</label>
+                    <div class="input-group">
+                        <span class="input-group-text" style="background:var(--sb-bg-primary);border:1.5px solid var(--sb-border);border-right:none;border-radius:var(--radius-md) 0 0 var(--radius-md);">
+                            <i class="bi bi-search text-muted-sb"></i>
+                        </span>
+                        <input type="text" name="q" class="form-control" style="border-left:none;border-radius:0 var(--radius-md) var(--radius-md) 0;" placeholder="Username, name or collection code..." value="{{ query }}">
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label">Status Filter</label>
+                    <select name="status" class="form-select">
+                        <option value="" {% if not status_filter %}selected{% endif %}>All Statuses</option>
+                        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                        <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                        <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-3">
+                    <button type="submit" class="btn btn-secondary-sb w-100">
+                        <i class="bi bi-funnel me-1"></i>Apply Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="card table-modern">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Student</th>
+                        <th>Venue</th>
+                        <th>Items</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Code</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in page_obj %}
+                    <tr>
+                        <td class="fw-bold">#{{ order.pk }}</td>
+                        <td>
+                            <div class="fw-semibold" style="color:var(--sb-text-primary);">{{ order.user.get_full_name|default:order.user.username }}</div>
+                            <div class="small text-muted-sb">@{{ order.user.username }}</div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;">
+                                    {% if 'Kubbe' in order.location.name or 'kubbe' in order.location.name or 'Glass Dome' in order.location.name or 'Dome' in order.location.name %}
+                                        <img src="{% static 'images/kubbe.png' %}" alt="{{ order.location.name }}" style="width:100%;height:100%;object-fit:contain;">
+                                    {% elif 'Mavi' in order.location.name or 'mavi' in order.location.name %}
+                                        <img src="{% static 'images/mavi.png' %}" alt="{{ order.location.name }}" style="width:100%;height:100%;object-fit:contain;">
+                                    {% elif 'Kirmizi' in order.location.name or 'kirmizi' in order.location.name or 'Kırmızı' in order.location.name or 'kırmızı' in order.location.name %}
+                                        <img src="{% static 'images/kirmizi.png' %}" alt="{{ order.location.name }}" style="width:100%;height:100%;object-fit:contain;">
+                                    {% elif 'Yemekhane' in order.location.name or 'yemekhane' in order.location.name or 'Cafeteria' in order.location.name or 'cafeteria' in order.location.name %}
+                                        <img src="{% static 'images/yemekhane.png' %}" alt="{{ order.location.name }}" style="width:100%;height:100%;object-fit:contain;">
+                                    {% else %}
+                                        <img src="{% static 'images/sevenbite-logo.png' %}" alt="{{ order.location.name }}" style="width:100%;height:100%;object-fit:contain;">
+                                    {% endif %}
+                                </span>
+                                <span>{{ order.location.name }}</span>
+                            </div>
+                        </td>
+                        <td class="small">{{ order.box_summary }}</td>
+                        <td class="small text-muted-sb">{{ order.order_date|date:"M d – H:i" }}</td>
+                        <td>
+                            {% if order.status == 'pending' %}
+                                <span class="badge-status badge-pending">Pending</span>
+                            {% elif order.status == 'active' %}
+                                <span class="badge-status badge-active">Active</span>
+                            {% elif order.status == 'completed' %}
+                                <span class="badge-status badge-completed">Completed</span>
+                            {% else %}
+                                <span class="badge-status badge-cancelled">Cancelled</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <code class="small" style="background:var(--sb-bg-primary);padding:4px 8px;border-radius:6px;color:var(--sb-text-primary);">{{ order.collection_code }}</code>
+                        </td>
+                        <td>
+                            {% if order.status == 'pending' %}
+                            <form method="post" action="{% url 'approve_order' order.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary-sb btn-sm py-1 px-3">
+                                    <i class="bi bi-check-lg me-1"></i>Approve
+                                </button>
+                            </form>
+                            {% elif order.status == 'active' %}
+                            <form method="post" action="{% url 'complete_order' order.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-sb btn-sm py-1 px-3">
+                                    <i class="bi bi-check-circle me-1"></i>Complete
+                                </button>
+                            </form>
+                            {% else %}
+                            <span class="text-muted-sb small">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state py-5">
+                                <div class="empty-state-icon">
+                                    <i class="bi bi-clipboard-x"></i>
+                                </div>
+                                <h6 class="fw-semibold mb-2" style="color:var(--sb-text-primary);">No Orders Found</h6>
+                                <p class="text-muted-sb mb-0">Try adjusting your search or filter criteria.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&status={{ status_filter }}" style="border-radius:var(--radius-sm) 0 0 var(--radius-sm);background:var(--sb-card-bg);color:var(--sb-text-primary);border-color:var(--sb-border);">
+                    <i class="bi bi-chevron-left me-1"></i>Previous
+                </a>
+            </li>
+            {% endif %}
+            <li class="page-item disabled">
+                <span class="page-link" style="background:var(--sb-bg-primary);color:var(--sb-text-secondary);border-color:var(--sb-border);">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+            </li>
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&status={{ status_filter }}" style="border-radius:0 var(--radius-sm) var(--radius-sm) 0;background:var(--sb-card-bg);color:var(--sb-text-primary);border-color:var(--sb-border);">
+                    Next<i class="bi bi-chevron-right ms-1"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+
+{% endblock %}

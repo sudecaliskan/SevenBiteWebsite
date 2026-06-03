@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block title %}Create Account – SevenBite{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-background {
+        background: linear-gradient(135deg, var(--sb-bg-primary) 0%, var(--sb-mint) 100%);
+    }
+    
+    [data-theme="dark"] .auth-background {
+        background: linear-gradient(135deg, var(--sb-bg-primary) 0%, rgba(45, 74, 64, 0.3) 100%);
+    }
+    
+    .auth-card {
+        border: 1px solid var(--sb-border);
+    }
+    
+    .brand-icon-auth {
+        width: 56px;
+        height: 56px;
+        font-size: 1.5rem;
+        background: linear-gradient(135deg, var(--sb-forest) 0%, var(--sb-forest-light) 100%);
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+    
+    [data-theme="dark"] .brand-icon-auth {
+        background: linear-gradient(135deg, #1B4D3E 0%, #2D6A4F 100%);
+    }
+    
+    .input-group-text {
+        background: var(--sb-bg-primary) !important;
+        border: 1.5px solid var(--sb-border) !important;
+        color: var(--sb-text-secondary) !important;
+    }
+    
+    .auth-title {
+        color: var(--sb-forest) !important;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center py-5 auth-background">
+    <div class="card auth-card p-4 p-md-5" style="width:100%;max-width:520px;">
+        <div class="text-center mb-4">
+            <div class="brand-icon-auth mx-auto mb-3">
+                <i class="bi bi-person-plus-fill"></i>
+            </div>
+            <h2 class="mb-1 auth-title">Join SevenBite</h2>
+            <p class="text-muted-sb mb-0">Start saving food and earning sustainability points</p>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-6">
+                    <label class="form-label">First Name</label>
+                    <input type="text" name="first_name" class="form-control" value="{{ form.first_name.value|default:'' }}" placeholder="John" required>
+                    {% if form.first_name.errors %}<div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ form.first_name.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-6">
+                    <label class="form-label">Last Name</label>
+                    <input type="text" name="last_name" class="form-control" value="{{ form.last_name.value|default:'' }}" placeholder="Doe" required>
+                    {% if form.last_name.errors %}<div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ form.last_name.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text" style="border-right:none;border-radius:var(--radius-md) 0 0 var(--radius-md);">
+                            <i class="bi bi-at"></i>
+                        </span>
+                        <input type="text" name="username" class="form-control" style="border-left:none;border-radius:0 var(--radius-md) var(--radius-md) 0;" value="{{ form.username.value|default:'' }}" placeholder="johndoe" required>
+                    </div>
+                    {% if form.username.errors %}<div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ form.username.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Email</label>
+                    <div class="input-group">
+                        <span class="input-group-text" style="border-right:none;border-radius:var(--radius-md) 0 0 var(--radius-md);">
+                            <i class="bi bi-envelope"></i>
+                        </span>
+                        <input type="email" name="email" class="form-control" style="border-left:none;border-radius:0 var(--radius-md) var(--radius-md) 0;" value="{{ form.email.value|default:'' }}" placeholder="john@example.com" pattern="[^@]+@[^@]+\.[^@]+" title="Please enter a valid email address (e.g. john@gmail.com)" required>
+                    </div>
+                    {% if form.email.errors %}<div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ form.email.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Phone Number <span class="text-muted-sb fw-normal">(optional)</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text" style="border-right:none;border-radius:var(--radius-md) 0 0 var(--radius-md);">
+                            <i class="bi bi-phone"></i>
+                        </span>
+                        <input type="tel" name="phone_number" id="phone_number" class="form-control" style="border-left:none;border-radius:0 var(--radius-md) var(--radius-md) 0;" value="{{ form.phone_number.value|default:'' }}" placeholder="5551234567" maxlength="10" title="Digits only, up to 10 digits" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text" style="border-right:none;border-radius:var(--radius-md) 0 0 var(--radius-md);">
+                            <i class="bi bi-lock"></i>
+                        </span>
+                        <input type="password" name="password1" class="form-control" style="border-left:none;border-radius:0 var(--radius-md) var(--radius-md) 0;" placeholder="Create a strong password" required>
+                    </div>
+                    {% if form.password1.errors %}<div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ form.password1.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Confirm Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text" style="border-right:none;border-radius:var(--radius-md) 0 0 var(--radius-md);">
+                            <i class="bi bi-lock-fill"></i>
+                        </span>
+                        <input type="password" name="password2" class="form-control" style="border-left:none;border-radius:0 var(--radius-md) var(--radius-md) 0;" placeholder="Confirm your password" required>
+                    </div>
+                    {% if form.password2.errors %}<div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ form.password2.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+
+            {% if form.non_field_errors %}
+            <div class="alert d-flex align-items-center gap-2 py-3 mt-3" style="border-radius:var(--radius-md);border:none;background:#FEE2E2;color:#991B1B;">
+                <i class="bi bi-exclamation-circle"></i>
+                {{ form.non_field_errors.0 }}
+            </div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary-sb w-100 py-3 mt-4">
+                <i class="bi bi-check-circle me-2"></i>Create Account
+            </button>
+        </form>
+
+        <div class="text-center mt-4">
+            <span class="text-muted-sb">Already have an account?</span>
+            <a href="{% url 'login' %}" class="text-forest fw-semibold text-decoration-none ms-1">Sign in</a>
+        </div>
+        
+        <div class="text-center mt-4 pt-4" style="border-top:1px solid var(--sb-border);">
+            <a href="{% url 'landing' %}" class="text-muted-sb text-decoration-none small">
+                <i class="bi bi-arrow-left me-1"></i>Back to Homepage
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

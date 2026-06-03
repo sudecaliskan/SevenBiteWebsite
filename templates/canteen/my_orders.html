@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% block title %}My Orders – SevenBite{% endblock %}
+{% block body %}
+
+<div class="sidebar">
+    <div class="sidebar-label">Student</div>
+    <nav class="nav flex-column">
+        <a href="{% url 'student_home' %}" class="nav-link"><i class="bi bi-house-fill"></i> Home</a>
+        <a href="{% url 'my_orders' %}" class="nav-link active"><i class="bi bi-bag-check-fill"></i> My Orders</a>
+        <a href="{% url 'student_profile' %}" class="nav-link"><i class="bi bi-person-fill"></i> Profile</a>
+    </nav>
+</div>
+
+<div class="main-with-sidebar">
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="bi bi-bag-check-fill me-2 text-forest"></i>My Orders
+        </h1>
+        <p class="page-subtitle">Track your active orders and view history</p>
+    </div>
+
+    <!-- Active Orders -->
+    <div class="mb-5">
+        <h5 class="fw-bold mb-3" style="color:var(--sb-text-primary);">Active Orders</h5>
+        {% if active_orders %}
+            {% for order in active_orders %}
+            <div class="card mb-3 {% if order.status == 'active' %}border-start border-4{% endif %}" {% if order.status == 'active' %}style="border-left-color:var(--sb-forest)!important;"{% endif %}>
+                <div class="card-body p-4">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3">
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="fw-bold" style="color:var(--sb-text-primary);">Order #{{ order.pk }}</span>
+                                {% if order.status == 'pending' %}
+                                    <span class="badge-status badge-pending">
+                                        <i class="bi bi-clock me-1"></i>Pending Approval
+                                    </span>
+                                {% else %}
+                                    <span class="badge-status badge-active">
+                                        <i class="bi bi-check-circle me-1"></i>Ready for Pickup
+                                    </span>
+                                {% endif %}
+                            </div>
+                            <div class="d-flex align-items-center gap-2 text-muted-sb small mb-2">
+                                <i class="bi bi-geo-alt"></i>
+                                {{ order.location.name }}
+                            </div>
+                            <div class="d-inline-flex align-items-center gap-2 px-3 py-2" style="border-radius:var(--radius-sm);background:var(--sb-bg-primary);border:1px solid var(--sb-border);">
+                                <i class="bi bi-box-seam text-forest"></i>
+                                <span class="fw-semibold" style="color:var(--sb-text-primary);">{{ order.box_summary }}</span>
+                            </div>
+                        </div>
+                        {% if order.status == 'active' %}
+                        <div class="text-md-end">
+                            <div class="small text-muted-sb mb-1">Collection Code</div>
+                            <div class="collection-code">{{ order.collection_code }}</div>
+                        </div>
+                        {% else %}
+                        <div class="text-md-end">
+                            <div class="d-flex align-items-center gap-2 text-muted-sb">
+                                <div class="spinner-border spinner-border-sm" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <span class="small">Waiting for approval</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <hr class="my-3" style="border-color:var(--sb-border);">
+                    <div class="d-flex justify-content-between align-items-center small">
+                        <span class="text-muted-sb">
+                            <i class="bi bi-calendar3 me-1"></i>{{ order.order_date|date:"M d, Y – H:i" }}
+                        </span>
+                        <span class="d-flex align-items-center gap-1 text-forest">
+                            <i class="bi bi-leaf-fill"></i>
+                            <span class="fw-semibold">+{{ order.sustainability_score_impact }} pts</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="card">
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="bi bi-bag-x"></i>
+                    </div>
+                    <h6 class="fw-semibold mb-2" style="color:var(--sb-text-primary);">No Active Orders</h6>
+                    <p class="text-muted-sb mb-3">You don&apos;t have any active orders at the moment.</p>
+                    <a href="{% url 'student_home' %}" class="btn btn-primary-sb">
+                        <i class="bi bi-plus-circle me-1"></i>Order Now
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Previous Orders -->
+    <div>
+        <h5 class="fw-bold mb-3" style="color:var(--sb-text-primary);">Order History</h5>
+        {% if previous_orders %}
+        <div class="card table-modern">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Venue</th>
+                            <th>Items</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Points</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in previous_orders %}
+                        <tr>
+                            <td class="fw-semibold">#{{ order.pk }}</td>
+                            <td>{{ order.location.name }}</td>
+                            <td>
+                                <span class="small">{{ order.box_summary }}</span>
+                            </td>
+                            <td class="small text-muted-sb">{{ order.order_date|date:"M d, Y" }}</td>
+                            <td>
+                                {% if order.status == 'completed' %}
+                                    <span class="badge-status badge-completed">Completed</span>
+                                {% else %}
+                                    <span class="badge-status badge-cancelled">Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="text-forest fw-semibold">+{{ order.sustainability_score_impact }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+            <div class="card">
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <h6 class="fw-semibold mb-2" style="color:var(--sb-text-primary);">No Order History</h6>
+                    <p class="text-muted-sb mb-0">Your completed orders will appear here.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Poll active order status every 10 seconds
+    function pollOrder() {
+        fetch("{% url 'api_my_active_order' %}")
+            .then(r => r.json())
+            .then(d => {
+                if (d.has_order && d.status === 'active') {
+                    // If page shows pending but it's now active, reload
+                    const pendingBadges = document.querySelectorAll('.badge-pending');
+                    if (pendingBadges.length > 0) location.reload();
+                }
+            });
+    }
+    setInterval(pollOrder, 10000);
+</script>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Stock Management – Admin – SevenBite{% endblock %}
+{% block body %}
+
+<div class="sidebar">
+    <div class="sidebar-label">Admin</div>
+    <nav class="nav flex-column">
+        <a href="{% url 'admin_home' %}" class="nav-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a href="{% url 'admin_orders' %}" class="nav-link"><i class="bi bi-clipboard-check-fill"></i> Orders</a>
+        <a href="{% url 'admin_stock' %}" class="nav-link active"><i class="bi bi-boxes"></i> Stock Update</a>
+        <a href="{% url 'admin_profile' %}" class="nav-link"><i class="bi bi-person-fill"></i> Profile</a>
+    </nav>
+</div>
+
+<div class="main-with-sidebar">
+    <div class="page-header">
+        <h1 class="page-title">Stock Management</h1>
+        <p class="page-subtitle">Update blind box inventory for each venue</p>
+    </div>
+
+    <div class="row g-4">
+        {% for location in locations %}
+        <div class="col-12 col-lg-6">
+            <div class="card h-100">
+                <div class="card-body p-4">
+                    <!-- Venue Header -->
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="venue-icon" style="width:56px;height:56px;font-size:1.5rem;overflow:hidden;padding:6px;">
+                            {% if 'Kubbe' in location.name or 'kubbe' in location.name or 'Glass Dome' in location.name or 'Dome' in location.name %}
+                                <img src="/images/kubbe.png" alt="{{ location.name }}" style="width:100%;height:100%;object-fit:contain;">
+                            {% elif 'Mavi' in location.name or 'mavi' in location.name %}
+                                <img src="/images/mavi.png" alt="{{ location.name }}" style="width:100%;height:100%;object-fit:contain;">
+                            {% elif 'Kirmizi' in location.name or 'kirmizi' in location.name or 'Kırmızı' in location.name or 'kırmızı' in location.name %}
+                                <img src="/images/kirmizi.png" alt="{{ location.name }}" style="width:100%;height:100%;object-fit:contain;">
+                            {% elif 'Yemekhane' in location.name or 'yemekhane' in location.name or 'Cafeteria' in location.name or 'cafeteria' in location.name %}
+                                <img src="/images/yemekhane.png" alt="{{ location.name }}" style="width:100%;height:100%;object-fit:contain;">
+                            {% else %}
+                                <img src="/images/sevenbite-logo.png" alt="{{ location.name }}" style="width:100%;height:100%;object-fit:contain;">
+                            {% endif %}
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-0" style="color:var(--sb-text-primary);">{{ location.name }}</h5>
+                            <div class="d-flex align-items-center gap-2 mt-1">
+                                <span class="text-muted-sb small">Total Stock:</span>
+                                {% if location.total_stock > 0 %}
+                                    <span class="badge-status badge-active">{{ location.total_stock }} boxes</span>
+                                {% else %}
+                                    <span class="badge-status badge-completed">Out of stock</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="location_id" value="{{ location.pk }}">
+                        
+                        <div class="row g-3 mb-4">
+                            <div class="col-4">
+                                <label class="form-label small">
+                                    <span class="d-inline-flex align-items-center gap-1">
+                                        <span class="box-icon small" style="width:24px;height:24px;font-size:0.7rem;border-radius:6px;">📦</span>
+                                        Small
+                                    </span>
+                                </label>
+                                <input type="number" name="small_box_stock" class="form-control text-center" min="0" value="{{ location.small_box_stock }}">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small">
+                                    <span class="d-inline-flex align-items-center gap-1">
+                                        <span class="box-icon medium" style="width:24px;height:24px;font-size:0.7rem;border-radius:6px;">📦</span>
+                                        Medium
+                                    </span>
+                                </label>
+                                <input type="number" name="medium_box_stock" class="form-control text-center" min="0" value="{{ location.medium_box_stock }}">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small">
+                                    <span class="d-inline-flex align-items-center gap-1">
+                                        <span class="box-icon large" style="width:24px;height:24px;font-size:0.7rem;border-radius:6px;">📦</span>
+                                        Large
+                                    </span>
+                                </label>
+                                <input type="number" name="large_box_stock" class="form-control text-center" min="0" value="{{ location.large_box_stock }}">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary-sb w-100">
+                            <i class="bi bi-check-circle me-2"></i>Update Stock
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Tips Card -->
+    <div class="card mt-4" style="border-left:4px solid var(--sb-forest);">
+        <div class="card-body p-4">
+            <div class="d-flex gap-3">
+                <div style="width:40px;height:40px;background:var(--sb-bg-primary);border:1px solid var(--sb-border);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="bi bi-lightbulb text-forest"></i>
+                </div>
+                <div>
+                    <h6 class="fw-bold mb-1" style="color:var(--sb-text-primary);">Stock Management Tips</h6>
+                    <ul class="text-muted-sb small mb-0 ps-3">
+                        <li>Update stock levels at the end of each day to reflect available inventory</li>
+                        <li>Stock is automatically reduced when students place orders</li>
+                        <li>Students can only order boxes that are currently in stock</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

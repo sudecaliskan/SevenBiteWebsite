@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Admin Dashboard – SevenBite{% endblock %}
+{% block body %}
+
+<div class="sidebar">
+    <div class="sidebar-label">Admin</div>
+    <nav class="nav flex-column">
+        <a href="{% url 'admin_home' %}" class="nav-link active"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a href="{% url 'admin_orders' %}" class="nav-link"><i class="bi bi-clipboard-check-fill"></i> Orders</a>
+        <a href="{% url 'admin_stock' %}" class="nav-link"><i class="bi bi-boxes"></i> Stock Update</a>
+        <a href="{% url 'admin_profile' %}" class="nav-link"><i class="bi bi-person-fill"></i> Profile</a>
+    </nav>
+</div>
+
+<div class="main-with-sidebar">
+    <div class="page-header">
+        <h1 class="page-title">Admin Dashboard</h1>
+        <p class="page-subtitle">Welcome back, {{ user.first_name|default:user.username }}</p>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-5">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);">
+                    <i class="bi bi-hourglass-split" style="color:#92400E;"></i>
+                </div>
+                <div class="stat-value" style="color:var(--sb-earth);">{{ pending_count }}</div>
+                <div class="stat-label">Pending Orders</div>
+            </div>
+        </div>
+        {% for loc in locations %}
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:linear-gradient(135deg, var(--sb-mint) 0%, var(--sb-bg-primary) 100%);overflow:hidden;padding:6px;">
+                    {% if 'Kubbe' in loc.name or 'kubbe' in loc.name or 'Glass Dome' in loc.name or 'Dome' in loc.name %}
+                        <img src="{% static 'images/kubbe.png' %}" alt="{{ loc.name }}" style="width:100%;height:100%;object-fit:contain;">
+                    {% elif 'Mavi' in loc.name or 'mavi' in loc.name %}
+                        <img src="{% static 'images/mavi.png' %}" alt="{{ loc.name }}" style="width:100%;height:100%;object-fit:contain;">
+                    {% elif 'Kirmizi' in loc.name or 'kirmizi' in loc.name or 'Kırmızı' in loc.name or 'kırmızı' in loc.name %}
+                        <img src="{% static 'images/kirmizi.png' %}" alt="{{ loc.name }}" style="width:100%;height:100%;object-fit:contain;">
+                    {% elif 'Yemekhane' in loc.name or 'yemekhane' in loc.name or 'Cafeteria' in loc.name or 'cafeteria' in loc.name %}
+                        <img src="{% static 'images/yemekhane.png' %}" alt="{{ loc.name }}" style="width:100%;height:100%;object-fit:contain;">
+                    {% else %}
+                        <img src="{% static 'images/sevenbite-logo.png' %}" alt="{{ loc.name }}" style="width:100%;height:100%;object-fit:contain;">
+                    {% endif %}
+                </div>
+                <div class="stat-value text-forest">{{ loc.total_stock }}</div>
+                <div class="stat-label">{{ loc.name }}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Quick Actions -->
+    <h5 class="fw-bold mb-3" style="color:var(--sb-text-primary);">Quick Actions</h5>
+    <div class="row g-4">
+        <div class="col-12 col-md-6">
+            <a href="{% url 'admin_orders' %}" class="text-decoration-none">
+                <div class="card card-hover">
+                    <div class="quick-action earth">
+                        <div class="quick-action-icon">
+                            <i class="bi bi-clipboard-check"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="fw-bold mb-1" style="color:var(--sb-text-primary);">Pending Orders</h6>
+                            <p class="text-muted-sb small mb-2">Review and approve student orders</p>
+                            {% if pending_count > 0 %}
+                            <span class="badge-status badge-pending">{{ pending_count }} waiting</span>
+                            {% else %}
+                            <span class="badge-status badge-completed">All clear</span>
+                            {% endif %}
+                        </div>
+                        <i class="bi bi-chevron-right text-muted-sb"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-12 col-md-6">
+            <a href="{% url 'admin_stock' %}" class="text-decoration-none">
+                <div class="card card-hover">
+                    <div class="quick-action forest">
+                        <div class="quick-action-icon">
+                            <i class="bi bi-boxes"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="fw-bold mb-1" style="color:var(--sb-text-primary);">Stock Management</h6>
+                            <p class="text-muted-sb small mb-2">Update blind box inventory per venue</p>
+                            <span class="badge-status badge-active">Manage stock</span>
+                        </div>
+                        <i class="bi bi-chevron-right text-muted-sb"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Stock Overview -->
+    <h5 class="fw-bold mt-5 mb-3" style="color:var(--sb-text-primary);">Stock Overview</h5>
+    <div class="card table-modern">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Venue</th>
+                        <th class="text-center">Small</th>
+                        <th class="text-center">Medium</th>
+                        <th class="text-center">Large</th>
+                        <th class="text-center">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for loc in locations %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;">
+                                    {% if 'Kubbe' in loc.name or 'kubbe' in loc.name or 'Glass Dome' in loc.name or 'Dome' in loc.name %}
+                                        <img src="{% static 'images/kubbe.png' %}" alt="{{ loc.name }}" style="width:100%;height:100%;object-fit:contain;">
+                                    {% elif 'Mavi' in loc.name or 'mavi' in loc.name %}
+                                        <img src="{% static 'images/mavi.png' %}" alt="{{ loc.name }}" style="width:100%;height:100%;object-fit:contain;">
+                                    {% elif 'Kirmizi' in loc.name or 'kirmizi' in loc.name or 'Kırmızı' in loc.name or 'kırmızı' in loc.name %}
+                                        <img src="{% static 'images/kirmizi.png' %}" alt="{{ loc.name }}" style="width:100%;height:100%;object-fit:contain;">
+                                    {% elif 'Yemekhane' in loc.name or 'yemekhane' in loc.name or 'Cafeteria' in loc.name or 'cafeteria' in loc.name %}
+                                        <img src="{% static 'images/yemekhane.png' %}" alt="{{ loc.name }}" style="width:100%;height:100%;object-fit:contain;">
+                                    {% else %}
+                                        <img src="{% static 'images/sevenbite-logo.png' %}" alt="{{ loc.name }}" style="width:100%;height:100%;object-fit:contain;">
+                                    {% endif %}
+                                </span>
+                                <span class="fw-semibold">{{ loc.name }}</span>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <span class="{% if loc.small_box_stock > 0 %}text-forest fw-semibold{% else %}text-muted-sb{% endif %}">
+                                {{ loc.small_box_stock }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span class="{% if loc.medium_box_stock > 0 %}text-forest fw-semibold{% else %}text-muted-sb{% endif %}">
+                                {{ loc.medium_box_stock }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span class="{% if loc.large_box_stock > 0 %}text-forest fw-semibold{% else %}text-muted-sb{% endif %}">
+                                {{ loc.large_box_stock }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            {% if loc.total_stock > 0 %}
+                                <span class="badge-status badge-active">{{ loc.total_stock }}</span>
+                            {% else %}
+                                <span class="badge-status badge-completed">0</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

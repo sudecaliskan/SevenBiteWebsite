@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Profile – SevenBite{% endblock %}
+{% block body %}
+
+<div class="sidebar">
+    <div class="sidebar-label">Student</div>
+    <nav class="nav flex-column">
+        <a href="{% url 'student_home' %}" class="nav-link"><i class="bi bi-house-fill"></i> Home</a>
+        <a href="{% url 'my_orders' %}" class="nav-link"><i class="bi bi-bag-check-fill"></i> My Orders</a>
+        <a href="{% url 'student_profile' %}" class="nav-link active"><i class="bi bi-person-fill"></i> Profile</a>
+    </nav>
+</div>
+
+<div class="main-with-sidebar">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+
+            <!-- Sustainability Card -->
+            <div class="score-card mb-4">
+                <div style="position:relative;z-index:1;">
+                    <div style="width:64px;height:64px;background:rgba(255,255,255,0.2);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                        <i class="bi bi-leaf-fill" style="font-size:2rem;"></i>
+                    </div>
+                    <h5 class="fw-bold mb-1">Sustainability Score</h5>
+                    <div class="score-value mb-1">{{ profile.sustainability_score }}</div>
+                    <p class="mb-0 opacity-75 small">Points earned by saving food from waste</p>
+                </div>
+            </div>
+
+            <!-- Impact Stats -->
+            <div class="row g-3 mb-4">
+                <div class="col-6">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%);">
+                            <i class="bi bi-box-seam text-forest"></i>
+                        </div>
+                        <div class="stat-value text-forest" style="font-size:1.5rem;">{{ profile.sustainability_score|divisibleby:10 }}</div>
+                        <div class="stat-label">Boxes Saved</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background:linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);">
+                            <i class="bi bi-trophy text-warning"></i>
+                        </div>
+                        <div class="stat-value" style="font-size:1.5rem;color:var(--sb-earth);">
+                            {% if profile.sustainability_score >= 500 %}Gold
+                            {% elif profile.sustainability_score >= 200 %}Silver
+                            {% elif profile.sustainability_score >= 50 %}Bronze
+                            {% else %}Starter{% endif %}
+                        </div>
+                        <div class="stat-label">Your Rank</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Profile -->
+            <div class="card">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4" style="color:var(--sb-text-primary);">
+                        <i class="bi bi-pencil-square me-2 text-forest"></i>Edit Profile
+                    </h5>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="form-label">First Name</label>
+                                <input type="text" name="first_name" class="form-control" value="{{ user.first_name }}" placeholder="John">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Last Name</label>
+                                <input type="text" name="last_name" class="form-control" value="{{ user.last_name }}" placeholder="Doe">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Email Address</label>
+                                <div class="input-group">
+                                    <span class="input-group-text" style="background:var(--sb-bg-primary);border:1.5px solid var(--sb-border);border-right:none;border-radius:var(--radius-md) 0 0 var(--radius-md);">
+                                        <i class="bi bi-envelope text-muted-sb"></i>
+                                    </span>
+                                    <input type="email" name="email" class="form-control" style="border-left:none;border-radius:0 var(--radius-md) var(--radius-md) 0;" value="{{ user.email }}" placeholder="john@example.com">
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Phone Number</label>
+                                <div class="input-group">
+                                    <span class="input-group-text" style="background:var(--sb-bg-primary);border:1.5px solid var(--sb-border);border-right:none;border-radius:var(--radius-md) 0 0 var(--radius-md);">
+                                        <i class="bi bi-phone text-muted-sb"></i>
+                                    </span>
+                                    <input type="text" name="phone_number" class="form-control" style="border-left:none;border-radius:0 var(--radius-md) var(--radius-md) 0;" value="{{ profile.phone_number }}" placeholder="+90 555 123 4567">
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary-sb w-100 mt-4 py-3">
+                            <i class="bi bi-check-circle me-2"></i>Save Changes
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

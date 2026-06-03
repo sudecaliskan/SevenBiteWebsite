@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Home – SevenBite{% endblock %}
+{% block extra_css %}
+<style>
+    [data-theme="dark"] .sustainability-icon-light { display: none !important; }
+    [data-theme="dark"] .sustainability-icon-dark  { display: block !important; }
+</style>
+{% endblock %}
+{% block body %}
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-label">Student</div>
+    <nav class="nav flex-column">
+        <a href="{% url 'student_home' %}" class="nav-link active"><i class="bi bi-house-fill"></i> Home</a>
+        <a href="{% url 'my_orders' %}" class="nav-link"><i class="bi bi-bag-check-fill"></i> My Orders</a>
+        <a href="{% url 'student_profile' %}" class="nav-link"><i class="bi bi-person-fill"></i> Profile</a>
+    </nav>
+</div>
+
+<!-- Main -->
+<div class="main-with-sidebar">
+    <!-- Allergen Warning Banner -->
+    <div class="alert-banner mb-4">
+        <div class="d-flex align-items-start gap-3">
+            <div class="alert-banner-icon">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <div>
+                <strong class="d-block mb-1">Important Allergen Notice</strong>
+                <p class="mb-0 small opacity-90">
+                    Blind boxes may contain <strong>gluten, eggs, milk, soy, nuts, sesame, shellfish,</strong> and other common allergens. Please consult before consuming if you have food allergies.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="page-header">
+        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+            <div>
+                <h1 class="page-title">Hello, {{ user.first_name|default:user.username }}!</h1>
+                <p class="page-subtitle mb-0">Select a venue to order your blind box</p>
+            </div>
+            <div class="d-flex align-items-center gap-2 bg-cream px-4 py-3 sustainability-badge" style="border-radius:var(--radius-lg);border:1px solid var(--sb-border);">
+                <div class="text-end me-3">
+                    <div class="small text-muted-sb">Sustainability Score</div>
+                    <div class="stat-value text-forest" style="font-size:1.75rem;">{{ profile.sustainability_score }}</div>
+                </div>
+                <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;">
+                    <img src="{% static 'images/sustainability-light.png' %}" alt="Sustainability" class="sustainability-icon-light" style="width:48px;height:48px;object-fit:contain;">
+                    <img src="{% static 'images/sustainability-dark.png' %}" alt="Sustainability" class="sustainability-icon-dark" style="width:48px;height:48px;object-fit:contain;display:none;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Venue Grid -->
+    <h5 class="fw-bold mb-3" style="color:var(--sb-text-primary);">Available Venues</h5>
+    <div class="row g-4 mb-5">
+        {% for location in locations %}
+        <div class="col-6 col-md-3">
+            <a href="{% url 'order_place' location.pk %}" class="text-decoration-none">
+                <div class="card venue-card card-hover h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="venue-icon">
+                            {% if 'Kubbe' in location.name or 'kubbe' in location.name or 'Glass Dome' in location.name or 'Dome' in location.name %}
+                                <img src="{% static 'images/kubbe.png' %}" alt="{{ location.name }}">
+                            {% elif 'Mavi' in location.name or 'mavi' in location.name %}
+                                <img src="{% static 'images/mavi.png' %}" alt="{{ location.name }}">
+                            {% elif 'Kirmizi' in location.name or 'kirmizi' in location.name or 'Kırmızı' in location.name or 'kırmızı' in location.name %}
+                                <img src="{% static 'images/kirmizi.png' %}" alt="{{ location.name }}">
+                            {% elif 'Yemekhane' in location.name or 'yemekhane' in location.name or 'Cafeteria' in location.name or 'cafeteria' in location.name %}
+                                <img src="{% static 'images/yemekhane.png' %}" alt="{{ location.name }}">
+                            {% else %}
+                                <img src="{% static 'images/sevenbite-logo.png' %}" alt="{{ location.name }}">
+                            {% endif %}
+                        </div>
+                        <h6 class="fw-bold mb-2" style="color:var(--sb-text-primary)">{{ location.name }}</h6>
+                        {% if location.total_stock > 0 %}
+                            <span class="badge-status badge-active">{{ location.total_stock }} available</span>
+                        {% else %}
+                            <span class="badge-status badge-completed">Out of stock</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card">
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="bi bi-shop"></i>
+                    </div>
+                    <p class="mb-0">No venues available right now.</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- How it works -->
+    <div class="card">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-4" style="color:var(--sb-text-primary);">
+                <i class="bi bi-lightbulb me-2 text-forest"></i>How SevenBite Works
+            </h5>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="d-flex gap-3">
+                        <div style="width:48px;height:48px;background:var(--sb-bg-primary);border:1px solid var(--sb-border);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <span class="fw-bold text-forest">1</span>
+                        </div>
+                        <div>
+                            <div class="fw-semibold mb-1" style="color:var(--sb-text-primary);">Choose a Venue</div>
+                            <div class="small text-muted-sb">Pick from available campus cafes</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="d-flex gap-3">
+                        <div style="width:48px;height:48px;background:var(--sb-bg-primary);border:1px solid var(--sb-border);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <span class="fw-bold text-forest">2</span>
+                        </div>
+                        <div>
+                            <div class="fw-semibold mb-1" style="color:var(--sb-text-primary);">Select Your Boxes</div>
+                            <div class="small text-muted-sb">Choose Small, Medium or Large</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="d-flex gap-3">
+                        <div style="width:48px;height:48px;background:var(--sb-bg-primary);border:1px solid var(--sb-border);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <span class="fw-bold text-forest">3</span>
+                        </div>
+                        <div>
+                            <div class="fw-semibold mb-1" style="color:var(--sb-text-primary);">Pick Up & Enjoy</div>
+                            <div class="small text-muted-sb">Use your unique collection code</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Order at {{ location.name }} – SevenBite{% endblock %}
+{% block body %}
+
+<div class="sidebar">
+    <div class="sidebar-label">Navigation</div>
+    <nav class="nav flex-column">
+        <a href="{% url 'student_home' %}" class="nav-link"><i class="bi bi-arrow-left"></i> Back to Home</a>
+        <a href="{% url 'my_orders' %}" class="nav-link"><i class="bi bi-bag-check-fill"></i> My Orders</a>
+        <a href="{% url 'student_profile' %}" class="nav-link"><i class="bi bi-person-fill"></i> Profile</a>
+    </nav>
+</div>
+
+<div class="main-with-sidebar">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+
+            <!-- Venue Header -->
+            <div class="card mb-4 overflow-hidden">
+                <div class="card-body text-center py-5" style="background:linear-gradient(135deg, var(--sb-forest) 0%, var(--sb-sage) 100%);color:white;">
+                    <div class="venue-icon mx-auto mb-3" style="background:rgba(255,255,255,0.2);width:80px;height:80px;font-size:2.5rem;overflow:hidden;padding:8px;">
+                        {% if 'Kubbe' in location.name or 'kubbe' in location.name or 'Glass Dome' in location.name or 'Dome' in location.name %}
+                            <img src="{% static 'images/kubbe.png' %}" alt="{{ location.name }}" style="width:100%;height:100%;object-fit:contain;border-radius:var(--radius-md);">
+                        {% elif 'Mavi' in location.name or 'mavi' in location.name %}
+                            <img src="{% static 'images/mavi.png' %}" alt="{{ location.name }}" style="width:100%;height:100%;object-fit:contain;border-radius:var(--radius-md);">
+                        {% elif 'Kirmizi' in location.name or 'kirmizi' in location.name or 'Kırmızı' in location.name or 'kırmızı' in location.name %}
+                            <img src="{% static 'images/kirmizi.png' %}" alt="{{ location.name }}" style="width:100%;height:100%;object-fit:contain;border-radius:var(--radius-md);">
+                        {% elif 'Yemekhane' in location.name or 'yemekhane' in location.name or 'Cafeteria' in location.name or 'cafeteria' in location.name %}
+                            <img src="{% static 'images/yemekhane.png' %}" alt="{{ location.name }}" style="width:100%;height:100%;object-fit:contain;border-radius:var(--radius-md);">
+                        {% else %}
+                            <img src="{% static 'images/sevenbite-logo.png' %}" alt="{{ location.name }}" style="width:100%;height:100%;object-fit:contain;border-radius:var(--radius-md);">
+                        {% endif %}
+                    </div>
+                    <h3 class="fw-bold mb-1">{{ location.name }}</h3>
+                    <p class="mb-0 opacity-75">Order your blind box</p>
+                </div>
+            </div>
+
+            {% if existing_order %}
+            <!-- Already has active order -->
+            <div class="card mb-4" style="border-left:4px solid var(--sb-warning);">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-start gap-3">
+                        <div style="width:44px;height:44px;background:#FEF3C7;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="bi bi-exclamation-circle-fill" style="color:#92400E;"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1" style="color:var(--sb-text-primary);">Active Order in Progress</h6>
+                            <p class="text-muted-sb mb-2">You already have an order (Order #{{ existing_order.pk }}) that is pending or active. Please wait for it to be completed before placing a new one.</p>
+                            <a href="{% url 'my_orders' %}" class="btn btn-outline-sb btn-sm">
+                                <i class="bi bi-eye me-1"></i>View Your Orders
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+
+            <!-- Stock info -->
+            <div class="card mb-4" id="stock-card">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3" style="color:var(--sb-text-primary);">
+                        <i class="bi bi-boxes me-2 text-forest"></i>Current Stock
+                    </h6>
+                    <div class="row text-center g-3" id="stock-display">
+                        <div class="col-4">
+                            <div class="p-3" style="border-radius:var(--radius-md);background:var(--sb-bg-primary);border:1px solid var(--sb-border);">
+                                <div class="stat-value text-forest" style="font-size:1.5rem;" id="small-stock">{{ location.small_box_stock }}</div>
+                                <div class="small text-muted-sb">Small</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-3" style="border-radius:var(--radius-md);background:var(--sb-bg-primary);border:1px solid var(--sb-border);">
+                                <div class="stat-value text-forest" style="font-size:1.5rem;" id="medium-stock">{{ location.medium_box_stock }}</div>
+                                <div class="small text-muted-sb">Medium</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-3" style="border-radius:var(--radius-md);background:var(--sb-bg-primary);border:1px solid var(--sb-border);">
+                                <div class="stat-value text-forest" style="font-size:1.5rem;" id="large-stock">{{ location.large_box_stock }}</div>
+                                <div class="small text-muted-sb">Large</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Form -->
+            <div class="card">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div>
+                            <h5 class="fw-bold mb-1" style="color:var(--sb-text-primary);">Build Your Order</h5>
+                            <p class="text-muted-sb small mb-0">Maximum 2 boxes per order</p>
+                        </div>
+                    </div>
+
+                    {% if form.non_field_errors %}
+                    <div class="alert d-flex align-items-center gap-2 py-3 mb-4" style="border-radius:var(--radius-md);border:none;background:#FEE2E2;color:#991B1B;">
+                        <i class="bi bi-exclamation-circle"></i>
+                        {{ form.non_field_errors.0 }}
+                    </div>
+                    {% endif %}
+
+                    <form method="post" id="order-form">
+                        {% csrf_token %}
+
+                        <!-- Small Box -->
+                        <div class="box-selector">
+                            <div class="box-info">
+                                <div class="box-icon small">📦</div>
+                                <div>
+                                    <div class="fw-semibold" style="color:var(--sb-text-primary);">Small Box</div>
+                                    <div class="small text-muted-sb">1 meal portion</div>
+                                </div>
+                            </div>
+                            <div class="box-controls">
+                                <button type="button" class="btn-control" onclick="change('small', -1)">−</button>
+                                <span class="count" id="small-count">0</span>
+                                <button type="button" class="btn-control" onclick="change('small', 1)">+</button>
+                                <input type="hidden" name="small_box_qty" id="small-input" value="0">
+                            </div>
+                        </div>
+
+                        <!-- Medium Box -->
+                        <div class="box-selector">
+                            <div class="box-info">
+                                <div class="box-icon medium">📦</div>
+                                <div>
+                                    <div class="fw-semibold" style="color:var(--sb-text-primary);">Medium Box</div>
+                                    <div class="small text-muted-sb">1.5 meal portions</div>
+                                </div>
+                            </div>
+                            <div class="box-controls">
+                                <button type="button" class="btn-control" onclick="change('medium', -1)">−</button>
+                                <span class="count" id="medium-count">0</span>
+                                <button type="button" class="btn-control" onclick="change('medium', 1)">+</button>
+                                <input type="hidden" name="medium_box_qty" id="medium-input" value="0">
+                            </div>
+                        </div>
+
+                        <!-- Large Box -->
+                        <div class="box-selector">
+                            <div class="box-info">
+                                <div class="box-icon large">📦</div>
+                                <div>
+                                    <div class="fw-semibold" style="color:var(--sb-text-primary);">Large Box</div>
+                                    <div class="small text-muted-sb">2 meal portions</div>
+                                </div>
+                            </div>
+                            <div class="box-controls">
+                                <button type="button" class="btn-control" onclick="change('large', -1)">−</button>
+                                <span class="count" id="large-count">0</span>
+                                <button type="button" class="btn-control" onclick="change('large', 1)">+</button>
+                                <input type="hidden" name="large_box_qty" id="large-input" value="0">
+                            </div>
+                        </div>
+
+                        <!-- Summary -->
+                        <div class="d-flex justify-content-between align-items-center my-4 p-3" style="border-radius:var(--radius-md);background:var(--sb-bg-primary);border:1px solid var(--sb-border);">
+                            <span class="text-muted-sb">Total boxes selected:</span>
+                            <span class="fw-bold fs-5 text-forest" id="total-count">0 / 2</span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary-sb w-100 py-3" id="submit-btn" disabled>
+                            <i class="bi bi-bag-plus-fill me-2"></i>Place Order
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const maxBoxes = 2;
+    const stock = {
+        small: {{ location.small_box_stock }},
+        medium: {{ location.medium_box_stock }},
+        large: {{ location.large_box_stock }},
+    };
+    const counts = { small: 0, medium: 0, large: 0 };
+
+    function change(type, delta) {
+        const total = counts.small + counts.medium + counts.large;
+        if (delta > 0 && total >= maxBoxes) return;
+        if (delta > 0 && counts[type] >= stock[type]) return;
+        if (delta < 0 && counts[type] <= 0) return;
+        counts[type] += delta;
+        document.getElementById(type + '-count').textContent = counts[type];
+        document.getElementById(type + '-input').value = counts[type];
+        const newTotal = counts.small + counts.medium + counts.large;
+        document.getElementById('total-count').textContent = newTotal + ' / ' + maxBoxes;
+        document.getElementById('submit-btn').disabled = newTotal === 0;
+    }
+
+    // Live stock refresh via AJAX every 15 seconds
+    function refreshStock() {
+        fetch("{% url 'api_location_stock' location.pk %}")
+            .then(r => r.json())
+            .then(d => {
+                document.getElementById('small-stock').textContent = d.small_box_stock;
+                document.getElementById('medium-stock').textContent = d.medium_box_stock;
+                document.getElementById('large-stock').textContent = d.large_box_stock;
+                stock.small = d.small_box_stock;
+                stock.medium = d.medium_box_stock;
+                stock.large = d.large_box_stock;
+            });
+    }
+    setInterval(refreshStock, 15000);
+</script>
+{% endblock %}
